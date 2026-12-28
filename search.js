@@ -71,18 +71,24 @@
   }
 
 
+  function isRemovedDestination(url) {
+    url = String(url || '');
+    return (
+      url.indexOf('diamond.joshfreeman.org') >= 0 ||
+      url === '/us' || url === '/us/' || url.indexOf('/us/') === 0 || url.indexOf('/us#') === 0 ||
+      url === '/governance' || url === '/governance/' || url.indexOf('/governance/') === 0 || url.indexOf('/governance#') === 0 ||
+      url === 'https://joshfreeman.org/us' || url.indexOf('https://joshfreeman.org/us/') === 0 || url.indexOf('https://joshfreeman.org/us#') === 0 ||
+      url === 'https://joshfreeman.org/governance' || url.indexOf('https://joshfreeman.org/governance/') === 0 || url.indexOf('https://joshfreeman.org/governance#') === 0
+    );
+  }
+
   function rewriteResultUrl(url) {
     url = String(url || '');
+    if (isRemovedDestination(url)) return '';
     if (/^https?:\/\//i.test(url)) {
       if (url.indexOf('https://joshfreeman.org/danubia/') === 0) return url.replace('https://joshfreeman.org/danubia', '');
       if (url === 'https://joshfreeman.org/danubia') return '/';
-      if (url === 'https://joshfreeman.org/us' || url.indexOf('https://joshfreeman.org/us/') === 0 || url.indexOf('https://joshfreeman.org/us#') === 0) {
-        return 'https://diamond.joshfreeman.org/' + url.replace(/^https:\/\/joshfreeman\.org\/us\/?/, '');
-      }
       return url;
-    }
-    if (url === '/us' || url === '/us/' || url.indexOf('/us/') === 0 || url.indexOf('/us#') === 0) {
-      return 'https://diamond.joshfreeman.org/' + url.replace(/^\/us\/?/, '');
     }
     if (url === '/danubia' || url === '/danubia/') return '/';
     if (url.indexOf('/danubia/') === 0) return url.slice('/danubia'.length);
@@ -95,38 +101,16 @@
       indexPromise = fetch(INDEX_URL, { credentials: 'omit', mode: 'cors' })
         .then(function (r) { if (!r.ok) throw new Error('index ' + r.status); return r.json(); })
         .then(function (arr) {
-          arr = withUnitedStates(arr);
           return arr.map(function (e) {
             var t = norm(e.title), k = norm(e.keywords || ''), x = norm(e.excerpt || '');
             var rewritten = rewriteResultUrl(e.url);
+            if (!rewritten) return null;
             return { title: e.title, url: rewritten, category: e.category || 'Page', excerpt: e.excerpt || '', _t: t, _k: k, _x: x, _tw: words(t), _kw: words(k), _depth: rewritten.indexOf('#') >= 0 ? 1 : 0, _art: /^art gallery painting/.test(k) ? 1 : 0 };
-          });
+          }).filter(Boolean);
         })
         .catch(function (err) { indexPromise = null; throw err; });
     }
     return indexPromise;
-  }
-
-  var US_PAGE = {
-    title: 'United States',
-    url: 'https://diamond.joshfreeman.org/',
-    category: 'Research',
-    excerpt: 'Independent research and outreach on the expansion and future growth of the United States. Not affiliated with the United States government.',
-    keywords: 'us usa united states america american infrastructure cities government space energy propulsion ai digital government history growth'
-  };
-  var US_QUERY = { us: 1, usa: 1, 'united states': 1, 'united states of america': 1 };
-
-  function withUnitedStates(arr) {
-    var found = false;
-    for (var i = 0; i < arr.length; i++) {
-      if (arr[i] && (arr[i].url === '/us/' || arr[i].url === '/us' || arr[i].url === 'https://diamond.joshfreeman.org/' || arr[i].url === 'https://joshfreeman.org/us/')) {
-        found = true;
-        arr[i].keywords = ((arr[i].keywords || '') + ' ' + US_PAGE.keywords).replace(/\s+/g, ' ').trim();
-        if (!arr[i].excerpt) arr[i].excerpt = US_PAGE.excerpt;
-      }
-    }
-    if (!found) arr = [US_PAGE].concat(arr);
-    return arr;
   }
 
   function collapseAbbrev(s) {
@@ -200,7 +184,6 @@
       if (e._k.indexOf(q) >= 0) score += 10;
       if (e._depth) score -= 3;
       if (e._art) score -= 6;
-      if (US_QUERY[q] && (e.url === '/us/' || e.url === '/us' || e.url === 'https://diamond.joshfreeman.org/' || e.url === 'https://joshfreeman.org/us/')) score += 400;
       res.push({ e: e, score: score });
     }
     res.sort(function (a, b) { return b.score - a.score || a.e.title.length - b.e.title.length; });
