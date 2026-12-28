@@ -1,0 +1,42 @@
+name: Sync Danubia from main site
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily at 06:17 UTC so this copy can pick up danubia/ updates.
+    - cron: "17 6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v4
+
+      - name: Check out the main site
+        uses: actions/checkout@v4
+        with:
+          repository: joshfreeman0/joshfreeman0.github.io
+          path: _upstream
+          sparse-checkout: |
+            danubia
+            search.js
+          sparse-checkout-cone-mode: false
+
+      - name: Copy Danubia and reapply link fixes
+        run: python3 scripts/sync-danubia.py --source _upstream
+
+      - name: Commit synced files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Danubia is already in sync."
+            exit 0
+          fi
+          git commit -m "Sync Danubia content from joshfreeman0.github.io"
+          git push
