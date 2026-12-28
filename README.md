@@ -1,6 +1,6 @@
 # danubia.joshfreeman.org
 
-Danubia is the Diamond’s eastern administrative city: a shared administration for Europe on the Austria–Slovakia–Hungary Danube tri-border. This is shared administration, not conquest or annexation.
+Danubia is a European administrative city: a shared administration for Europe on the Austria–Slovakia–Hungary Danube tri-border. This is shared administration, not conquest or annexation.
 
 This repository is the home of the Danubia presentation, parliament map, PDFs, and related assets. Visiting [https://danubia.joshfreeman.org](https://danubia.joshfreeman.org) opens the Danubia slides.
 
@@ -24,10 +24,10 @@ The source pages lived at `https://joshfreeman.org/danubia/`. After a sync, this
 | Original | This site |
 | --- | --- |
 | `/` Home | `https://joshfreeman.org/` |
-| `/us/` Diamond buttons and Diamond page links | `https://diamond.joshfreeman.org` |
 | `/danubia/` | `/` |
 | `/danubia/parliament/` | `/parliament/` |
-| `/vr/`, `/map/`, `/magdeburg/`, `/nordia/`, `/governance/` | the same paths on `https://joshfreeman.org/` |
+| `/vr/`, `/map/`, `/magdeburg/`, `/nordia/` | the same paths on `https://joshfreeman.org/` |
+| `/us/`, `/governance/`, and `diamond.joshfreeman.org` | omitted |
 | Walk in 3D / WebXR | unchanged, still `https://vr.joshfreeman.org/` |
 | Site search | local `search.js`, index loaded from `https://joshfreeman.org/search-index.json` |
 
